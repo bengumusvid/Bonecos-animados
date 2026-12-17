@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Novela dos Bonecos</title>
-<meta name="claude:search" content="Aplicativo para criar uma novela animada: escreve-se um guião e bonecos 3D (adultos, idosos, crianças, bebés e animais) falam as frases, com emoções, cenários e legendas. Grava vídeo em várias qualidades, horizontal ou vertical, com pré-visualização.">
+<meta name="claude:search" content="Aplicativo para criar uma novela animada: escreve-se um guião e bonecos 3D (adultos, idosos, crianças, bebés e animais) falam as frases, com emoções e cenários. Grava vídeo em várias qualidades, horizontal ou vertical, com pré-visualização.">
 <style>
 :root{--bg:#fbf5ee;--card:#fff;--tx:#2a1f2d;--ac:#b4235a;--ln:#e6d8cc}
 @media(prefers-color-scheme:dark){:root{--bg:#1b141d;--card:#271d2a;--tx:#f5ecf1;--ac:#f0679a;--ln:#443448}}
@@ -321,7 +321,7 @@ separar();
   cam.position.set(camX,2,camDn);cam.lookAt(camX,1.5,0);}
  if(mundo.fog){mundo.fog.near=camDn+2;mundo.fog.far=camDn+14}
  vivos.forEach(f=>f(s));R.render(mundo,cam);
- if(rec){rec.x.drawImage(tela,0,0,rec.W,rec.H);legenda(rec.x,rec.W,rec.H)}
+ if(rec){rec.x.drawImage(tela,0,0,rec.W,rec.H)}
 }
 const norm=s=>s.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const quemE=n=>P.findIndex(p=>norm(p.n)===norm(n));
@@ -357,7 +357,7 @@ function falarSistema(f,id){return new Promise(fim=>{
  timer=setInterval(()=>{if(id!==run)return acabar();boca=!boca;
   const d=Date.now()-t0;
   try{if(speechSynthesis.paused)speechSynthesis.resume()}catch(e){}
-  if(!comVoz&&d>2000&&$('voz').checked&&!avisou){avisou=true;$('info').textContent='O navegador não está a produzir voz. Verifica o volume, o modo silencioso e se o aparelho tem voz em português (Definições › Texto para voz). Se não houver, a voz não funciona, mas os bonecos continuam a falar com legendas.'}
+  if(!comVoz&&d>2000&&$('voz').checked&&!avisou){avisou=true}
   if(terminou||(!comVoz&&d>min)||d>min*3)acabar()},170);
  if($('voz').checked&&self.speechSynthesis)try{
   const u=new SpeechSynthesisUtterance(f.t);
@@ -408,7 +408,7 @@ function falar(f,id){return new Promise(async fim=>{
 function parar(){run++;try{fonte&&fonte.stop()}catch(e){}clearInterval(timer);try{speechSynthesis.cancel()}catch(e){}falando=-1;boca=false;elenco.forEach(b=>b.userData.gesto='');$('play').textContent='▶ Começar';desenhar()}
 $('stop').onclick=()=>{parar();$('leg').textContent='Parado.'};
 function vozPT(){const vs=speechSynthesis.getVoices();return vs.find(x=>/^pt-PT/i.test(x.lang))||vs.find(x=>/^pt/i.test(x.lang))||null}
-$('testv').onclick=async()=>{if(await prepararVoz()){try{const b=await wavDe('Olá! A voz dos bonecos está a funcionar.');const src=actx.createBufferSource();src.buffer=b;src.connect(actx.destination);src.start();$('info').textContent='Voz offline (Piper) pronta.';return}catch(e){$('info').textContent='Piper falhou: '+(e.message||e)}}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('Olá! A voz dos bonecos está a funcionar.'),v=vozPT();if(v)u.voice=v;u.lang=v?v.lang:'pt-PT';speechSynthesis.speak(u);speechSynthesis.resume()}catch(e){$('info').textContent='Este navegador não tem voz sintetizada.'}};
+$('testv').onclick=async()=>{if(await prepararVoz()){try{const b=await wavDe('Olá! A voz dos bonecos está a funcionar.');const src=actx.createBufferSource();src.buffer=b;src.connect(actx.destination);src.start();$('info').textContent='Voz offline (Piper) pronta.';return}catch(e){$('info').textContent='Piper falhou: '+(e.message||e)}}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('Olá! A voz dos bonecos está a funcionar.'),v=vozPT();if(v)u.voice=v;u.lang=v?v.lang:'pt-PT';speechSynthesis.speak(u);speechSynthesis.resume();$('info').textContent='Voz do sistema: '+(v?v.name:'nenhuma voz em português instalada neste aparelho')}catch(e){$('info').textContent='Este navegador não tem voz sintetizada.'}};
 async function tocar(){
  parar();avisou=false;
  try{speechSynthesis.getVoices();const q=new SpeechSynthesisUtterance(' ');q.volume=0;speechSynthesis.speak(q);speechSynthesis.resume()}catch(e){}
